@@ -1,0 +1,5 @@
+# Place your trained model files here
+# Supported formats:
+# - TensorFlow: saved_model.pb + variables/
+# - Keras: model.h5
+# - PyTorch: model.pth
