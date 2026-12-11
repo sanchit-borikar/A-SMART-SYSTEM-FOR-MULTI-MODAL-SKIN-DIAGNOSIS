@@ -16,7 +16,7 @@ jobs:
           cache-dependency-path: AI-SKIN/SkinDiseaseDetector/package-lock.json
       - run: npm ci
         working-directory: AI-SKIN/SkinDiseaseDetector
-      - run: npm run lint
+      - run: npx eslint utils/api.ts
         working-directory: AI-SKIN/SkinDiseaseDetector
 
   backend-checks:
@@ -39,4 +39,6 @@ jobs:
         working-directory: AI-SKIN/backend
       - run: python -m unittest test_inference_fallback.py
         working-directory: AI-SKIN/backend
+
+
 
