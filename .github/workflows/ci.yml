@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  mobile-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: AI-SKIN/SkinDiseaseDetector/package-lock.json
+      - run: npm ci
+        working-directory: AI-SKIN/SkinDiseaseDetector
+      - run: npm run lint
+        working-directory: AI-SKIN/SkinDiseaseDetector
+
+  backend-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: AI-SKIN/backend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: npm ci
+        working-directory: AI-SKIN/backend
+      - run: node --check server.js
+        working-directory: AI-SKIN/backend
+      - run: python -m py_compile inference.py
+        working-directory: AI-SKIN/backend
+      - run: python -m unittest test_inference_fallback.py
+        working-directory: AI-SKIN/backend
+
