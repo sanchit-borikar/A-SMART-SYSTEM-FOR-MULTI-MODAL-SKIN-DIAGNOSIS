@@ -1,484 +1,112 @@
-# 🩺 AI-SKIN: A Smart System for Multi-Modal Skin Diagnosis
+# Multi-Modal Skin Assessment — Research Prototype
 
-A full-stack, AI-powered mobile application that helps users identify potential skin conditions using computer vision, machine learning, and a multi-modal diagnostic approach.
+**A mobile assessment flow that combines a skin-image upload with symptom inputs.**
 
-## ✨ Overview
+[![CI](https://github.com/sanchit-borikar/A-SMART-SYSTEM-FOR-MULTI-MODAL-SKIN-DIAGNOSIS/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/sanchit-borikar/A-SMART-SYSTEM-FOR-MULTI-MODAL-SKIN-DIAGNOSIS/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/sanchit-borikar/A-SMART-SYSTEM-FOR-MULTI-MODAL-SKIN-DIAGNOSIS)](LICENSE)
+[![Top language](https://img.shields.io/github/languages/top/sanchit-borikar/A-SMART-SYSTEM-FOR-MULTI-MODAL-SKIN-DIAGNOSIS)](https://github.com/sanchit-borikar/A-SMART-SYSTEM-FOR-MULTI-MODAL-SKIN-DIAGNOSIS)
+[![Last commit](https://img.shields.io/github/last-commit/sanchit-borikar/A-SMART-SYSTEM-FOR-MULTI-MODAL-SKIN-DIAGNOSIS)](https://github.com/sanchit-borikar/A-SMART-SYSTEM-FOR-MULTI-MODAL-SKIN-DIAGNOSIS/commits/master)
 
-This application allows users to:
-- **Capture or upload photos** of skin conditions for analysis.
-- **Answer a series of symptom-related questions** to provide context for the diagnosis.
-- **Receive an AI-powered analysis** identifying one of 47 possible skin diseases.
-- **Get detailed care recommendations** and information about the potential condition.
-- **Receive a summary report via email**, with an automatic follow-up after two days.
-- **Track their assessment history** through a Supabase-powered backend.
+This repository contains an Expo / React Native app, an Express API, and a Python inference script. It is an educational and research prototype.
 
-## 🧩 Technology Stack
+> **Medical disclaimer:** This project is not a medical tool, medical device, or substitute for a qualified clinician. It has not been clinically validated and must not be used to diagnose, treat, or make care decisions. The repository does not include trained model weights. When no model is available, the inference script returns a randomized development placeholder; those results are not predictions.
 
-### Frontend (Mobile App)
-- **React Native** with **Expo** and **TypeScript**
-- **Expo Router** for file-based navigation
-- **Expo Camera** & **ImagePicker** for photo capture and upload
-- **Supabase** for user authentication and database interactions
-- **Modern Dark UI** with a clean, user-friendly interface
+## What is in the repository
 
-### Backend (API Server)
-- **Node.js** with **Express** for the REST API
-- **Multer** for handling image uploads
-- **Nodemailer** for sending email notifications and reports
-- **Python** integration for running the machine learning inference script
+- Mobile screens for sign-in, a symptom-and-image assessment, results, history, and a disclaimer.
+- An Express API with image upload, health, chat, and health-tip routes.
+- A Python inference entry point that looks for a model under `AI-SKIN/backend/models/my_model`.
+- A Supabase upload path and optional email configuration. Those features require valid private server configuration.
 
-### Machine Learning
-- **PyTorch** for the deep learning model
-- **Python** script for inference, preprocessing, and returning predictions
-- A pre-trained model for classifying **47 distinct skin disease categories**
+The `my_model` directory contains only a placeholder file in this repository. The README therefore does not claim a working 47-class classifier or validated recommendations.
 
-### Database
-- **Supabase (PostgreSQL)** for user data, assessment history, and results storage
+## Architecture
 
-## 📁 Project Structure
-
-```
-AI-SKIN/
-├── 📱 SkinDiseaseDetector/      # React Native mobile app (Expo)
-│   ├── app/                  # App screens and navigation (Expo Router)
-│   ├── components/           # Reusable UI components
-│   ├── constants/            # Theme and style constants
-│   ├── contexts/             # Authentication context
-│   ├── lib/                  # Supabase client setup
-│   └── package.json
-│
-├── 🖥️ backend/                  # Node.js + Python backend
-│   ├── server.js             # Express API server
-│   ├── inference.py          # Python ML inference script
-│   ├── emailService.js       # Nodemailer email service
-│   ├── supabaseUploader.js   # Service for uploading data to Supabase
-│   ├── package.json
-│   └── requirements.txt      # Python dependencies
-│
-├── 🧠 skin-model/                # Machine Learning model and training scripts
-│   ├── best_model.pth        # The trained PyTorch model
-│   ├── train_model.py        # Script for training the model
-│   └── test_model.py         # Script for evaluating the model
-│
-├── ☁️ supabase/                 # Supabase database schema and migrations
-│   ├── schema.sql            # Main database schema
-│   └── ...                   # Other migration scripts
-│
-├── 📄 README.md                  # This file
-└── 🚀 start.ps1                 # PowerShell script to start the backend server
+```mermaid
+flowchart LR
+  User[User] --> Mobile[Expo / React Native app]
+  Mobile --> API[Express API]
+  API --> Python[Python inference script]
+  Python --> Model[Optional local model files]
+  Python -. no model installed .-> Demo[Random development placeholder]
+  API --> Supabase[Supabase upload/storage integration]
+  API --> Email[Optional SMTP email]
 ```
 
-## 🚀 Getting Started
+## Run locally
 
-Follow these instructions to set up and run the project on your local machine for development and testing purposes.
+Requirements: Node.js, Python, and npm.
 
-### Prerequisites
+### 1. Start the API
 
-1.  **Node.js** (v18 or higher)
-    -   Verify installation: `node --version`
-2.  **Python** (v3.8 or higher) with `pip`
-    -   Verify installation: `python --version`
-3.  **Expo Go App** on your mobile device or an Android/iOS simulator.
-4.  **Supabase Account**: You will need a Supabase project to connect the application to a database.
-
-### Step 1: Backend Setup
-
-The backend server handles API requests, image processing, and ML inference.
-
-```powershell
-# 1. Navigate to the backend directory
-cd backend
-
-# 2. Install Node.js dependencies
+```sh
+cd AI-SKIN/backend
 npm install
-
-# 3. Install Python dependencies
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# macOS/Linux:
+# source .venv/bin/activate
 pip install -r requirements.txt
-
-# 4. Set up environment variables
-# Create a .env file in the 'backend' directory and add your Supabase and email credentials.
-# You can use the .env.example file as a template if one is provided.
-# Your .env file should look like this:
-
-SUPABASE_URL=your-supabase-project-url
-SUPABASE_KEY=your-supabase-anon-key
-EMAIL_USER=your-email@gmail.com
-EMAIL_PASS=your-gmail-app-password
-```
-
-### Step 2: Supabase Database Setup
-
-The database schema needs to be set up in your Supabase project.
-
-1.  Go to your Supabase project dashboard.
-2.  Navigate to the **SQL Editor**.
-3.  Open the `supabase/schema.sql` file from this repository.
-4.  Copy its content and run it in the Supabase SQL Editor to create the necessary tables (`users`, `assessments`, `results`).
-
-### Step 3: Frontend Setup
-
-The frontend is a React Native application built with Expo.
-
-```powershell
-# 1. Navigate to the SkinDiseaseDetector directory
-cd SkinDiseaseDetector
-
-# 2. Install Node.js dependencies
-npm install
-
-# 3. Set up environment variables
-# Create a .env file in the 'SkinDiseaseDetector' directory.
-# Add your Supabase project URL and anon key.
-
-EXPO_PUBLIC_SUPABASE_URL=your-supabase-project-url
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
-```
-
-## 🏃‍♂️ Running the Application
-
-### 1. Start the Backend Server
-
-Open a terminal and run the provided PowerShell script to start the backend.
-
-```powershell
-# From the root directory 'AI-SKIN'
-./start.ps1
-```
-
-The backend server will start, typically on `http://localhost:8000`.
-
-### 2. Start the Frontend Application
-
-Open a **new terminal** for the frontend.
-
-```powershell
-# Navigate to the frontend directory
-cd SkinDiseaseDetector
-
-# Start the Expo development server
+cp .env.example .env
 npm start
 ```
 
-This will open the Expo developer tools in your browser. You can now run the app:
--   **On a physical device**: Scan the QR code with the Expo Go app.
--   **On a simulator**: Click "Run on Android simulator" or "Run on iOS simulator".
+The API listens on port `4000` by default. Add Supabase and email values only if you are exercising those server features. Keep service-role keys and SMTP passwords in this backend `.env`; never put them in the Expo app.
 
-You should now be able to register, log in, and use the app's features.
+### 2. Start the mobile app
 
-   ```
+In another terminal:
 
-3. **Generate Gmail App Password** (required for Gmail):
-   - Go to: https://myaccount.google.com/apppasswords
-   - Select "Mail" and "Windows Computer"
-   - Copy the 16-character password
-   - Paste it into `.env` as `EMAIL_PASSWORD`
-
-### Step 3: Add Your ML Model (Optional)
-
-If you have a trained model:
-
-1. Place your model files in `backend/models/my_model/`:
-   - TensorFlow: `saved_model.pb` + `variables/`
-   - Keras: `model.h5`
-   - PyTorch: `model.pth`
-
-2. If no model is present, the app will generate **dummy predictions** for testing.
-
-### Step 4: Mobile App Setup
-
-```powershell
-# Navigate to mobile app directory
-cd "d:\Skin disease detector app\SkinDiseaseDetector"
-
-# Dependencies are already installed, but if needed:
+```sh
+cd AI-SKIN/SkinDiseaseDetector
 npm install
-```
-
-### Step 5: Configure Backend IP Address (Critical!)
-
-The mobile app needs to know your computer's IP address to connect to the backend:
-
-1. Find your IP address:
-   ```powershell
-   ipconfig
-   ```
-   Look for "IPv4 Address" under your active network adapter (e.g., `192.168.1.100`)
-
-2. Edit `SkinDiseaseDetector/utils/api.ts`:
-   ```typescript
-   const BACKEND_IP = '192.168.1.100'; // <-- Change this to YOUR IP
-   ```
-
-3. **Important:** Your phone and computer must be on the **same Wi-Fi network**!
-
-## 🎯 Running the Application
-
-### Terminal 1: Start Backend Server
-
-```powershell
-cd "d:\Skin disease detector app\backend"
-node server.js
-```
-
-You should see:
-```
-🚀 Skin Disease Detector Backend is running!
-📡 Server listening on http://0.0.0.0:4000
-```
-
-### Terminal 2: Start Mobile App
-
-```powershell
-cd "d:\Skin disease detector app\SkinDiseaseDetector"
+cp .env.example .env
 npx expo start
 ```
 
-You should see a QR code and menu options.
+Set `EXPO_PUBLIC_API_BASE_URL` in the mobile `.env`. Use `http://10.0.2.2:4000/api` for the Android emulator, `http://localhost:4000/api` for an iOS simulator or local web, or your computer's LAN address for a physical device. This URL is public app configuration, not a secret.
 
-### Terminal 3 (Optional): Test Backend Health
+### 3. Run the development checks
 
-```powershell
-curl http://localhost:4000/api/health
+```sh
+cd AI-SKIN/backend
+python -m unittest test_inference_fallback.py
+node --check server.js
+python -m py_compile inference.py
 ```
 
-Expected response: `{"status":"ok","message":"Backend server is running"}`
+The inference test checks only the shape and range of the **dummy fallback**. It does not test diagnostic quality. The mobile project has a lint command but no UI test suite yet.
 
-## 📱 Running on Your Phone
+## Screenshots
 
-### Option 1: Expo Go App (Recommended)
+<!-- Replace these paths with real captures before publishing. -->
 
-1. Install **Expo Go** app on your phone:
-   - iOS: https://apps.apple.com/app/expo-go/id982107779
-   - Android: https://play.google.com/store/apps/details?id=host.exp.exponent
+![Assessment flow](docs/screenshots/skin-assessment.png)
+<!-- Capture: use a synthetic test image or a non-identifiable sample image; show the symptom form and image-preview step. Do not include a real person's face or health information. -->
 
-2. Scan the QR code from the terminal with:
-   - iOS: Camera app
-   - Android: Expo Go app
+![Prototype result state](docs/screenshots/skin-placeholder-result.png)
+<!-- Capture: show the development placeholder state and label it visibly as a placeholder; never present it as a real diagnosis. -->
 
-3. The app will load on your phone!
+## Engineering notes
 
-### Option 2: Android Emulator (Windows)
+The app separates mobile input, API handling, and Python inference. A model path can be configured, but model files are intentionally not included in this repository.
 
-```powershell
-# Make sure Android Studio is installed with an AVD
-npx expo start --android
-```
+**Personalize before publishing:** add one challenge you personally faced and what you learned from it. Do not describe the placeholder fallback as ML accuracy or clinical validation.
 
-### Option 3: Web Browser (Limited functionality)
+## Roadmap
 
-```powershell
-npx expo start --web
-```
+- Replace the random fallback with an explicit unavailable-model response.
+- Add a model card, dataset provenance, evaluation protocol, and class-level metrics before presenting any trained model.
+- Add API and mobile integration tests.
+- Make network, upload, and retention behavior clear to users.
+- Keep the medical disclaimer visible in the app and documentation.
 
-**Note:** Camera features won't work in web mode.
+## License
 
-## 🧪 Testing the App
+MIT. See [LICENSE](LICENSE).
 
-1. **First Launch**: Accept the medical disclaimer
-2. **Signup**: Enter your name and email (stored locally)
-3. **Dashboard**: Tap "Start Diagnosis"
-4. **Assessment**:
-   - Answer symptom questions (itchiness, duration, body part)
-   - Add notes (optional)
-   - Tap "Next: Add Photo"
-5. **Photo Upload**:
-   - Take a photo with camera OR
-   - Choose from gallery
-6. **Analysis**: Tap "Analyze Now"
-7. **Results**: View diagnosis, confidence score, and recommendations
-8. **Email**: Check your email for the detailed report
+## Links
 
-## 📧 Email Features
-
-### Immediate Report Email
-- Sent right after analysis completes
-- Contains:
-  - Detected condition
-  - Confidence percentage
-  - Care recommendations
-  - Medical disclaimer
-
-### Follow-up Email (48 hours later)
-- Automatic follow-up after 2 days
-- Asks about symptom improvement
-- Reminds user to consult a doctor if needed
-
-## 🐛 Troubleshooting
-
-### "Failed to connect to server" Error
-
-1. **Check backend is running**:
-   ```powershell
-   curl http://localhost:4000/api/health
-   ```
-
-2. **Verify IP address** in `utils/api.ts` matches your computer's IP
-
-3. **Ensure same Wi-Fi network** for phone and computer
-
-4. **Check Windows Firewall**:
-   - Allow Node.js through firewall
-   - Allow port 4000 inbound connections
-
-### "Cannot find module '@react-native-async-storage/async-storage'"
-
-```powershell
-cd "d:\Skin disease detector app\SkinDiseaseDetector"
-npx expo install @react-native-async-storage/async-storage
-```
-
-### "Python script exited with code 1"
-
-1. **Check Python is in PATH**:
-   ```powershell
-   python --version
-   ```
-
-2. **Install Python dependencies**:
-   ```powershell
-   pip install numpy pillow tensorflow
-   ```
-
-3. **Check `inference.py` has correct Python path** (line 1):
-   ```python
-   #!/usr/bin/env python3
-   ```
-
-### Email not sending
-
-1. **Verify Gmail App Password** in `.env` file
-2. **Enable "Less secure app access"** (if using old Gmail)
-3. **Check email logs** in backend terminal
-4. **Try a different email provider** (configure in `server.js`)
-
-## 🔧 Customization
-
-### Adding More Disease Classes
-
-Edit `backend/inference.py`:
-```python
-DISEASE_CLASSES = [
-    "Your Disease 1",
-    "Your Disease 2",
-    # ... add up to 47 diseases
-]
-```
-
-### Changing UI Colors
-
-Edit color constants in screen files (e.g., `app/dashboard.tsx`):
-```typescript
-backgroundColor: '#07070a',  // Dark background
-color: '#06b6d4',           // Cyan accent
-color: '#9aa0a6',           // Gray text
-```
-
-### Modifying Email Templates
-
-Edit `backend/server.js`, functions:
-- `sendDiagnosisEmail()` - Immediate report
-- `sendFollowUpEmail()` - Follow-up after 2 days
-
-## 📊 API Endpoints
-
-### POST `/api/analyze`
-Analyzes skin image with symptoms
-
-**Request:**
-- `Content-Type: multipart/form-data`
-- Fields:
-  - `photo`: Image file (JPEG/PNG)
-  - `symptoms`: JSON string with symptom data
-  - `email`: User email address
-
-**Response:**
-```json
-{
-  "success": true,
-  "prediction": {
-    "label": "Atopic Dermatitis",
-    "confidence": 0.82,
-    "recommendations": [
-      "Apply fragrance-free moisturizer twice daily",
-      "Avoid harsh soaps and hot showers"
-    ]
-  },
-  "message": "Analysis complete. Check your email for detailed report."
-}
-```
-
-### GET `/api/health`
-Health check endpoint
-
-**Response:**
-```json
-{
-  "status": "ok",
-  "message": "Backend server is running"
-}
-```
-
-## 🛡️ Security Considerations
-
-- User data stored locally (AsyncStorage) - not sent to external servers
-- Images temporarily stored, deleted after 10 minutes
-- Email credentials in `.env` file (never commit to git!)
-- Add `.env` to `.gitignore`
-- HTTPS recommended for production deployment
-
-## 📜 Medical Disclaimer
-
-⚠️ **This app provides preliminary suggestions, NOT medical diagnoses.**
-
-Always consult a qualified healthcare professional for proper diagnosis and treatment. Do not use this app as a substitute for professional medical advice, diagnosis, or treatment.
-
-## 🚢 Production Deployment
-
-### Backend (Node.js API)
-- Deploy to: Heroku, AWS EC2, DigitalOcean, Railway
-- Use environment variables for sensitive data
-- Enable HTTPS/SSL
-- Set up production email service (SendGrid, Mailgun)
-
-### Mobile App
-- Build with: `eas build`
-- Publish to: Apple App Store, Google Play Store
-- Update backend URL to production endpoint
-
-### ML Model
-- Host on cloud storage (AWS S3, Google Cloud Storage)
-- Use model versioning
-- Implement model caching for faster inference
-
-## 📝 Next Steps / Enhancements
-
-- [ ] Add user authentication (Firebase, Auth0)
-- [ ] Store analysis history in database
-- [ ] Implement in-app chat with health assistant
-- [ ] Add multi-language support
-- [ ] Integrate telemedicine booking
-- [ ] Add skin cancer risk calculator
-- [ ] Implement push notifications
-- [ ] Add social sharing features
-
-## 🤝 Contributing
-
-This is a personal project. Feel free to fork and customize for your needs!
-
-## 📄 License
-
-MIT License - See LICENSE file for details
-
-## 👨‍💻 Support
-
-For issues or questions:
-1. Check the troubleshooting section above
-2. Review backend/server logs for errors
-3. Test API endpoints with curl/Postman
-4. Verify Python environment and dependencies
-
----
-
-**Built with ❤️ for better skin health**
-
-Last updated: November 2025
+- [Source code](https://github.com/sanchit-borikar/A-SMART-SYSTEM-FOR-MULTI-MODAL-SKIN-DIAGNOSIS)
+- [Issues](https://github.com/sanchit-borikar/A-SMART-SYSTEM-FOR-MULTI-MODAL-SKIN-DIAGNOSIS/issues)

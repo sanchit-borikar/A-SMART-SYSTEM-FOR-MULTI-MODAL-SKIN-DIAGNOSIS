@@ -3,12 +3,12 @@
  * Handles all HTTP communication with the backend server
  */
 
-// IMPORTANT: Replace this with your local machine's IP address
-// Find your IP: On Windows run 'ipconfig' in cmd, look for IPv4 Address
-// Example: '192.168.1.100' or '10.0.0.5'
-const BACKEND_IP = '192.168.1.80'; // <-- Your current machine IP
-const BACKEND_PORT = '4000';
-const API_BASE_URL = `http://${BACKEND_IP}:${BACKEND_PORT}/api`;
+// Configure this public app URL in the mobile .env file. It is not a secret.
+// Android emulator: http://10.0.2.2:4000/api
+// iOS simulator/web: http://localhost:4000/api
+// Physical device: use the computer's LAN IP address.
+const API_BASE_URL =
+  process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://10.0.2.2:4000/api';
 
 export interface SymptomsData {
   itchiness: string;
